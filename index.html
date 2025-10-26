@@ -1,0 +1,1667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hot Kitchen Sections Quiz</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: #8B0000;
+            color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .quiz-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        
+        .progress-container {
+            flex: 1;
+            margin-right: 20px;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background-color: #e0e0e0;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+        
+        .progress {
+            height: 100%;
+            background-color: #8B0000;
+            width: 1%;
+            transition: width 0.3s ease;
+        }
+        
+        .score-container {
+            text-align: right;
+        }
+        
+        .question-container {
+            background-color: white;
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        
+        .question-number {
+            font-size: 1.1rem;
+            color: #8B0000;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        
+        .question-text {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+        }
+        
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+        
+        .option {
+            padding: 15px;
+            background-color: #f9f9f9;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .option:hover {
+            background-color: #f0f0f0;
+            border-color: #c0c0c0;
+        }
+        
+        .option.selected {
+            background-color: #ffe6e6;
+            border-color: #8B0000;
+        }
+        
+        .option.correct {
+            background-color: #e6ffe6;
+            border-color: #008000;
+        }
+        
+        .option.incorrect {
+            background-color: #ffe6e6;
+            border-color: #ff0000;
+        }
+        
+        .feedback-container {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 6px;
+            display: none;
+        }
+        
+        .feedback-container.correct {
+            background-color: #e6ffe6;
+            border-left: 4px solid #008000;
+        }
+        
+        .feedback-container.incorrect {
+            background-color: #ffe6e6;
+            border-left: 4px solid #ff0000;
+        }
+        
+        .feedback-title {
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        
+        button {
+            padding: 12px 25px;
+            background-color: #8B0000;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.2s ease;
+        }
+        
+        button:hover {
+            background-color: #a00000;
+        }
+        
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        
+        .results-container {
+            text-align: center;
+            padding: 40px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            display: none;
+        }
+        
+        .results-title {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: #8B0000;
+        }
+        
+        .score {
+            font-size: 3rem;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+        
+        .restart-btn {
+            margin-top: 20px;
+        }
+        
+        .section-tag {
+            display: inline-block;
+            background-color: #f0f0f0;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+        
+        @media (min-width: 768px) {
+            .options-container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Hot Kitchen Sections Quiz</h1>
+            <p class="subtitle">Test your knowledge on sauces, stocks, cooking techniques, and kitchen management</p>
+        </header>
+        
+        <div class="quiz-info">
+            <div class="progress-container">
+                <div>Progress: <span id="progress-text">1/100</span></div>
+                <div class="progress-bar">
+                    <div class="progress" id="progress-bar"></div>
+                </div>
+            </div>
+            <div class="score-container">
+                <div>Score: <span id="score">0</span>/100</div>
+            </div>
+        </div>
+        
+        <div class="question-container" id="question-container">
+            <div class="section-tag" id="section-tag">Sauces & Stocks</div>
+            <div class="question-number">Question <span id="question-number">1</span> of 100</div>
+            <div class="question-text" id="question-text"></div>
+            <div class="options-container" id="options-container"></div>
+            <div class="feedback-container" id="feedback-container">
+                <div class="feedback-title" id="feedback-title"></div>
+                <div class="feedback-text" id="feedback-text"></div>
+            </div>
+            <div class="navigation">
+                <button id="prev-btn" disabled>Previous</button>
+                <button id="next-btn">Next Question</button>
+            </div>
+        </div>
+        
+        <div class="results-container" id="results-container">
+            <h2 class="results-title">Quiz Completed!</h2>
+            <p>You've finished the Hot Kitchen Sections Quiz</p>
+            <div class="score" id="final-score">0/100</div>
+            <p id="performance-text">Well done! You have excellent knowledge of hot kitchen operations.</p>
+            <button class="restart-btn" id="restart-btn">Restart Quiz</button>
+        </div>
+    </div>
+
+    <script>
+        // Quiz questions data
+        const quizQuestions = [
+            // Sauces & Stocks (20 questions)
+            {
+                section: "Sauces & Stocks",
+                question: "What is the primary purpose of a roux in sauce making?",
+                options: [
+                    "To add flavor",
+                    "To thicken the sauce",
+                    "To add color",
+                    "To improve shelf life"
+                ],
+                correctAnswer: 1,
+                explanation: "A roux, made from equal parts flour and fat, is primarily used as a thickening agent in sauces and soups."
+            },
+            {
+                section: "Sauces & Stocks",
+                question: "Which mother sauce is the base for Béarnaise sauce?",
+                options: [
+                    "Velouté",
+                    "Béchamel",
+                    "Hollandaise",
+                    "Espagnole"
+                ],
+                correctAnswer: 2,
+                explanation: "Béarnaise is a derivative of Hollandaise sauce, flavored with tarragon, chervil, and shallots."
+            },
+            {
+                section: "Sauces & Stocks",
+                question: "What is the standard yield for a basic chicken stock?",
+                options: [
+                    "50% of the weight of bones",
+                    "80% of the weight of bones",
+                    "300% of the weight of bones",
+                    "500% of the weight of bones"
+                ],
+                correctAnswer: 2,
+                explanation: "Standard yield for chicken stock is approximately 300% of the weight of bones used, ensuring proper extraction of flavors."
+            },
+            {
+                section: "Sauces & Stocks",
+                question: "What temperature range is ideal for simmering stocks?",
+                options: [
+                    "60-70°C",
+                    "85-95°C",
+                    "100-110°C",
+                    "120-130°C"
+                ],
+                correctAnswer: 1,
+                explanation: "Stocks should simmer between 85-95°C to extract flavors without boiling, which can make the stock cloudy."
+            },
+            {
+                section: "Sauces & Stocks",
+                question: "Which ingredient is essential for creating a glace?",
+                options: [
+                    "Cream",
+                    "Reduction",
+                    "Roux",
+                    "Egg yolks"
+                ],
+                correctAnswer: 1,
+                explanation: "A glace is made by reducing stock until it becomes a thick, syrupy consistency, intensifying the flavor."
+            },
+            {
+                section: "Sauces & Stocks",
+                question: "What is the purpose of skimming a stock during cooking?",
+                options: [
+                    "To reduce fat content",
+                    "To remove impurities",
+                    "To adjust seasoning",
+                    "To improve color"
+                ],
+                correctAnswer: 1,
+                explanation: "Skimming removes impurities and fat that rise to the surface, resulting in a clearer, cleaner-tasting stock."
+            },
+            {
+                section: "Sauces & Stocks",
+                question: "Which thickener is used in a velouté sauce?",
+                options: [
+                    "Roux",
+                    "Cornstarch",
+                    "Arrowroot",
+                    "Egg yolks"
+                ],
+                correctAnswer: 0,
+                explanation: "Velouté sauce is made by thickening a white stock (chicken, veal, or fish) with a white or blond roux."
+            },
+            {
+                section: "Sauces & Stocks",
+                question: "What is the main difference between a stock and a broth?",
+                options: [
+                    "Cooking time",
+                    "Use of bones vs. meat",
+                    "Seasoning level",
+                    "Clarity"
+                ],
+                correctAnswer: 1,
+                explanation: "Stock is typically made from bones, while broth is made from meat, resulting in different flavor profiles and textures."
+            },
+            {
+                section: "Sauces & Stocks",
+                question: "How long can properly cooled stock be stored in the refrigerator?",
+                options: [
+                    "2-3 days",
+                    "5-7 days",
+                    "10-14 days",
+                    "3-4 weeks"
+                ],
+                correctAnswer: 1,
+                explanation: "Properly cooled and stored stock can be kept for 5-7 days in the refrigerator at or below 4°C."
+            },
+            {
+                section: "Sauces & Stocks",
+                question: "What is the purpose of a sachet d'épices in stock making?",
+                options: [
+                    "To add color",
+                    "To clarify the stock",
+                    "To add aromatic flavors",
+                    "To thicken the stock"
+                ],
+                correctAnswer: 2,
+                explanation: "A sachet d'épices (spice bag) contains herbs and spices that add aromatic flavors to the stock without leaving debris."
+            },
+            {
+                section: "Sauces & Stocks",
+                question: "Which mother sauce is tomato-based?",
+                options: [
+                    "Béchamel",
+                    "Velouté",
+                    "Espagnole",
+                    "Tomate"
+                ],
+                correctAnswer: 3,
+                explanation: "Sauce Tomate is one of the five mother sauces, characterized by its tomato base."
+            },
+            {
+                section: "Sauces & Stocks",
+                question: "What is the ideal ratio for a roux?",
+                options: [
+                    "2 parts flour to 1 part fat",
+                    "1 part flour to 1 part fat",
+                    "1 part flour to 2 parts fat",
+                    "3 parts flour to 1 part fat"
+                ],
+                correctAnswer: 1,
+                explanation: "The standard ratio for a roux is equal parts by weight of flour and fat (usually butter)."
+            },
+            {
+                section: "Sauces & Stocks",
+                question: "Which type of roux provides the most thickening power?",
+                options: [
+                    "White roux",
+                    "Blond roux",
+                    "Brown roux",
+                    "Dark roux"
+                ],
+                correctAnswer: 0,
+                explanation: "White roux has the most thickening power because the starch in the flour hasn't been broken down by prolonged cooking."
+            },
+            {
+                section: "Sauces & Stocks",
+                question: "What is the purpose of mounting a sauce with butter?",
+                options: [
+                    "To thicken it",
+                    "To add shine and richness",
+                    "To extend shelf life",
+                    "To reduce acidity"
+                ],
+                correctAnswer: 1,
+                explanation: "Mounting with butter (monter au beurre) adds shine, richness, and a velvety texture to finished sauces."
+            },
+            {
+                section: "Sauces & Stocks",
+                question: "Which ingredient is used to make a liaison?",
+                options: [
+                    "Flour",
+                    "Egg yolks and cream",
+                    "Butter",
+                    "Cornstarch"
+                ],
+                correctAnswer: 1,
+                explanation: "A liaison is a mixture of egg yolks and cream used to thicken and enrich sauces, soups, and stews."
+            },
+            {
+                section: "Sauces & Stocks",
+                question: "What is the primary difference between a jus and a sauce?",
+                options: [
+                    "Cooking time",
+                    "Thickening method",
+                    "Serving temperature",
+                    "Ingredient complexity"
+                ],
+                correctAnswer: 1,
+                explanation: "A jus is a natural reduction of meat juices, while a sauce is typically thickened with a roux, starch, or other thickeners."
+            },
+            {
+                section: "Sauces & Stocks",
+                question: "How should you cool a large batch of stock quickly and safely?",
+                options: [
+                    "Leave at room temperature",
+                    "Place in freezer",
+                    "Use an ice bath",
+                    "Refrigerate uncovered"
+                ],
+                correctAnswer: 2,
+                explanation: "An ice bath is the safest method to cool stock quickly, bringing it from 60°C to 20°C within 2 hours and to 4°C within 4 more hours."
+            },
+            {
+                section: "Sauces & Stocks",
+                question: "What is the purpose of deglazing a pan?",
+                options: [
+                    "To clean the pan",
+                    "To create a fond-based sauce",
+                    "To reduce sticking",
+                    "To add color"
+                ],
+                correctAnswer: 1,
+                explanation: "Deglazing with liquid (wine, stock) loosens the fond (caramelized bits) from the pan to create flavorful pan sauces."
+            },
+            {
+                section: "Sauces & Stocks",
+                question: "Which mother sauce is made with milk and white roux?",
+                options: [
+                    "Velouté",
+                    "Béchamel",
+                    "Hollandaise",
+                    "Espagnole"
+                ],
+                correctAnswer: 1,
+                explanation: "Béchamel sauce is made by thickening milk with a white roux and is one of the five mother sauces."
+            },
+            {
+                section: "Sauces & Stocks",
+                question: "What is the maximum time recommended for reducing a stock to maintain quality?",
+                options: [
+                    "30 minutes",
+                    "2 hours",
+                    "6 hours",
+                    "12 hours"
+                ],
+                correctAnswer: 2,
+                explanation: "While reduction times vary, excessive reduction (beyond 6 hours) can result in bitter flavors and loss of delicate aromatics."
+            },
+            
+            // Meat/Poultry/Seafood Cooking (20 questions)
+            {
+                section: "Meat/Poultry/Seafood",
+                question: "What is the minimum safe internal temperature for cooked poultry?",
+                options: [
+                    "65°C",
+                    "70°C",
+                    "75°C",
+                    "80°C"
+                ],
+                correctAnswer: 2,
+                explanation: "The standard internal temperature for safely cooked poultry is 75°C to ensure harmful bacteria are destroyed."
+            },
+            {
+                section: "Meat/Poultry/Seafood",
+                question: "Which cooking method is best for tough cuts of meat?",
+                options: [
+                    "Grilling",
+                    "Sautéing",
+                    "Braising",
+                    "Broiling"
+                ],
+                correctAnswer: 2,
+                explanation: "Braising uses moist heat over a long period to break down connective tissues in tough cuts of meat."
+            },
+            {
+                section: "Meat/Poultry/Seafood",
+                question: "What is the purpose of resting meat after cooking?",
+                options: [
+                    "To reduce cooking time",
+                    "To allow juices to redistribute",
+                    "To make carving easier",
+                    "To enhance browning"
+                ],
+                correctAnswer: 1,
+                explanation: "Resting allows the muscle fibers to relax and reabsorb juices, resulting in more tender and flavorful meat."
+            },
+            {
+                section: "Meat/Poultry/Seafood",
+                question: "Which seafood should be cooked to the highest internal temperature?",
+                options: [
+                    "Tuna",
+                    "Salmon",
+                    "Shrimp",
+                    "Scallops"
+                ],
+                correctAnswer: 2,
+                explanation: "Shrimp should be cooked to 75°C to ensure safety, while some other seafood can be served at lower temperatures."
+            },
+            {
+                section: "Meat/Poultry/Seafood",
+                question: "What is the Maillard reaction?",
+                options: [
+                    "Protein coagulation",
+                    "Fat rendering",
+                    "Browning reaction",
+                    "Sugar crystallization"
+                ],
+                correctAnswer: 2,
+                explanation: "The Maillard reaction is a chemical reaction between amino acids and reducing sugars that gives browned food its distinctive flavor."
+            },
+            {
+                section: "Meat/Poultry/Seafood",
+                question: "Which cut of meat is best suited for grilling?",
+                options: [
+                    "Brisket",
+                    "Chuck",
+                    "Sirloin",
+                    "Shank"
+                ],
+                correctAnswer: 2,
+                explanation: "Sirloin is a tender cut with good marbling, making it ideal for quick, high-heat cooking methods like grilling."
+            },
+            {
+                section: "Meat/Poultry/Seafood",
+                question: "What is the purpose of scoring the skin of poultry before roasting?",
+                options: [
+                    "To reduce cooking time",
+                    "To allow fat to render",
+                    "To enhance flavor absorption",
+                    "To create presentation"
+                ],
+                correctAnswer: 1,
+                explanation: "Scoring the skin helps fat render more efficiently, resulting in crispier skin and more even cooking."
+            },
+            {
+                section: "Meat/Poultry/Seafood",
+                question: "Which cooking method involves completely submerging food in fat?",
+                options: [
+                    "Sautéing",
+                    "Pan-frying",
+                    "Deep-frying",
+                    "Braising"
+                ],
+                correctAnswer: 2,
+                explanation: "Deep-frying involves cooking food by fully submerging it in hot oil or fat at temperatures typically between 175-190°C."
+            },
+            {
+                section: "Meat/Poultry/Seafood",
+                question: "What is the recommended internal temperature for medium-rare beef?",
+                options: [
+                    "52-55°C",
+                    "57-60°C",
+                    "63-65°C",
+                    "68-70°C"
+                ],
+                correctAnswer: 0,
+                explanation: "Medium-rare beef should reach an internal temperature of 52-55°C, with a warm red center."
+            },
+            {
+                section: "Meat/Poultry/Seafood",
+                question: "Which seafood is most likely to be served raw or lightly cooked?",
+                options: [
+                    "Mussels",
+                    "Tuna",
+                    "Lobster",
+                    "Octopus"
+                ],
+                correctAnswer: 1,
+                explanation: "Tuna is often served raw (as in sushi or sashimi) or lightly seared, while other seafood typically requires thorough cooking."
+            },
+            {
+                section: "Meat/Poultry/Seafood",
+                question: "What is the purpose of trussing poultry?",
+                options: [
+                    "To enhance flavor",
+                    "To create even cooking",
+                    "To reduce shrinkage",
+                    "To improve browning"
+                ],
+                correctAnswer: 1,
+                explanation: "Trussing helps poultry cook more evenly by creating a uniform shape and preventing extremities from drying out."
+            },
+            {
+                section: "Meat/Poultry/Seafood",
+                question: "Which cooking method is characterized by high heat and direct radiant heat?",
+                options: [
+                    "Braising",
+                    "Stewing",
+                    "Broiling",
+                    "Poaching"
+                ],
+                correctAnswer: 2,
+                explanation: "Broiling uses direct radiant heat from above to cook food quickly at high temperatures."
+            },
+            {
+                section: "Meat/Poultry/Seafood",
+                question: "What is the danger zone for bacterial growth in food?",
+                options: [
+                    "0-4°C",
+                    "4-60°C",
+                    "60-74°C",
+                    "Above 75°C"
+                ],
+                correctAnswer: 1,
+                explanation: "The temperature danger zone is 4-60°C, where bacteria multiply most rapidly. Food should not be kept in this range for more than 2 hours."
+            },
+            {
+                section: "Meat/Poultry/Seafood",
+                question: "Which cut of meat requires the longest cooking time?",
+                options: [
+                    "Filet mignon",
+                    "Ribeye steak",
+                    "Pork tenderloin",
+                    "Beef brisket"
+                ],
+                correctAnswer: 3,
+                explanation: "Beef brisket is a tough cut with significant connective tissue that requires long, slow cooking to become tender."
+            },
+            {
+                section: "Meat/Poultry/Seafood",
+                question: "What is the purpose of marinating meat?",
+                options: [
+                    "To tenderize and add flavor",
+                    "To reduce cooking time",
+                    "To increase nutritional value",
+                    "To improve food safety"
+                ],
+                correctAnswer: 0,
+                explanation: "Marinating helps tenderize meat through acidic components and adds flavor through herbs, spices, and other ingredients."
+            },
+            {
+                section: "Meat/Poultry/Seafood",
+                question: "Which seafood cooking method preserves moisture best?",
+                options: [
+                    "Grilling",
+                    "Broiling",
+                    "En papillote",
+                    "Sautéing"
+                ],
+                correctAnswer: 2,
+                explanation: "Cooking en papillote (in parchment) creates a sealed environment that steams the seafood, preserving moisture and flavor."
+            },
+            {
+                section: "Meat/Poultry/Seafood",
+                question: "What is carryover cooking?",
+                options: [
+                    "Cooking in multiple stages",
+                    "Heat transfer after removal from heat",
+                    "Using leftover ingredients",
+                    "Cooking for next day's service"
+                ],
+                correctAnswer: 1,
+                explanation: "Carryover cooking is the phenomenon where food continues to cook after being removed from the heat source due to residual heat."
+            },
+            {
+                section: "Meat/Poultry/Seafood",
+                question: "Which poultry part takes the longest to cook?",
+                options: [
+                    "Breast",
+                    "Thigh",
+                    "Wing",
+                    "Drumstick"
+                ],
+                correctAnswer: 1,
+                explanation: "Thighs have more connective tissue and fat than other parts, requiring longer cooking to become tender."
+            },
+            {
+                section: "Meat/Poultry/Seafood",
+                question: "What is the primary difference between roasting and baking?",
+                options: [
+                    "Oven temperature",
+                    "Type of food cooked",
+                    "Cooking time",
+                    "Use of fat"
+                ],
+                correctAnswer: 1,
+                explanation: "Roasting typically refers to cooking meats and vegetables, while baking refers to breads, pastries, and other flour-based items."
+            },
+            {
+                section: "Meat/Poultry/Seafood",
+                question: "Which cooking method is best for preserving the natural juices of seafood?",
+                options: [
+                    "Deep-frying",
+                    "Grilling",
+                    "Steaming",
+                    "Sautéing"
+                ],
+                correctAnswer: 2,
+                explanation: "Steaming cooks seafood gently with moist heat, preserving its natural moisture and delicate texture."
+            },
+            
+            // Sauté/Fry/Pan Stations (20 questions)
+            {
+                section: "Sauté/Fry/Pan Stations",
+                question: "What is the primary purpose of mise en place?",
+                options: [
+                    "To clean the station",
+                    "To organize ingredients and equipment",
+                    "To calculate food costs",
+                    "To train new staff"
+                ],
+                correctAnswer: 1,
+                explanation: "Mise en place ('put in place') involves preparing and organizing all ingredients and equipment needed for service."
+            },
+            {
+                section: "Sauté/Fry/Pan Stations",
+                question: "What temperature is ideal for sautéing?",
+                options: [
+                    "130-150°C",
+                    "160-190°C",
+                    "200-230°C",
+                    "240-260°C"
+                ],
+                correctAnswer: 1,
+                explanation: "Sautéing is typically done at 160-190°C to quickly cook food while developing flavor through browning."
+            },
+            {
+                section: "Sauté/Fry/Pan Stations",
+                question: "Which pan is best for achieving an even sear?",
+                options: [
+                    "Non-stick pan",
+                    "Stainless steel pan",
+                    "Cast iron pan",
+                    "Aluminum pan"
+                ],
+                correctAnswer: 2,
+                explanation: "Cast iron pans retain and distribute heat exceptionally well, making them ideal for achieving an even, thorough sear."
+            },
+            {
+                section: "Sauté/Fry/Pan Stations",
+                question: "What is the purpose of deglazing a pan after sautéing?",
+                options: [
+                    "To clean the pan",
+                    "To create a sauce",
+                    "To cool the pan",
+                    "To prevent sticking"
+                ],
+                correctAnswer: 1,
+                explanation: "Deglazing with liquid after sautéing loosens the flavorful browned bits (fond) to create a pan sauce."
+            },
+            {
+                section: "Sauté/Fry/Pan Stations",
+                question: "Which oil has the highest smoke point?",
+                options: [
+                    "Extra virgin olive oil",
+                    "Butter",
+                    "Avocado oil",
+                    "Sesame oil"
+                ],
+                correctAnswer: 2,
+                explanation: "Avocado oil has a smoke point of around 270°C, making it suitable for high-heat cooking methods like sautéing and frying."
+            },
+            {
+                section: "Sauté/Fry/Pan Stations",
+                question: "What is the key to successful stir-frying?",
+                options: [
+                    "Low temperature",
+                    "Small batch cooking",
+                    "Constant stirring",
+                    "Marinating ingredients"
+                ],
+                correctAnswer: 1,
+                explanation: "Stir-frying works best with small batches to maintain high heat and prevent steaming, which results in crisp-tender vegetables."
+            },
+            {
+                section: "Sauté/Fry/Pan Stations",
+                question: "How should food be prepared for even sautéing?",
+                options: [
+                    "Different sizes for varied texture",
+                    "Uniform size and shape",
+                    "Partially frozen",
+                    "Heavily marinated"
+                ],
+                correctAnswer: 1,
+                explanation: "Uniformly sized pieces ensure even cooking, with all components finishing at the same time."
+            },
+            {
+                section: "Sauté/Fry/Pan Stations",
+                question: "What is the purpose of blanching vegetables before sautéing?",
+                options: [
+                    "To reduce cooking time in the pan",
+                    "To enhance color",
+                    "To improve texture",
+                    "All of the above"
+                ],
+                correctAnswer: 3,
+                explanation: "Blanching before sautéing reduces final cooking time, sets color, and can improve texture by partially cooking the vegetables."
+            },
+            {
+                section: "Sauté/Fry/Pan Stations",
+                question: "Which technique involves cooking food in a small amount of fat while frequently tossing?",
+                options: [
+                    "Pan-frying",
+                    "Sautéing",
+                    "Sweating",
+                    "Braising"
+                ],
+                correctAnswer: 1,
+                explanation: "Sautéing involves cooking food quickly in a small amount of fat while frequently tossing or stirring the ingredients."
+            },
+            {
+                section: "Sauté/Fry/Pan Stations",
+                question: "What is the ideal oil temperature for deep-frying?",
+                options: [
+                    "150-160°C",
+                    "175-190°C",
+                    "200-210°C",
+                    "220-230°C"
+                ],
+                correctAnswer: 1,
+                explanation: "Deep-frying is typically done at 175-190°C, hot enough to cook food quickly without absorbing excessive oil."
+            },
+            {
+                section: "Sauté/Fry/Pan Stations",
+                question: "Why is it important not to overcrowd the pan when sautéing?",
+                options: [
+                    "To prevent burning",
+                    "To maintain high temperature",
+                    "To allow even browning",
+                    "All of the above"
+                ],
+                correctAnswer: 3,
+                explanation: "Overcrowding lowers the pan temperature, causes steaming instead of browning, and results in unevenly cooked food."
+            },
+            {
+                section: "Sauté/Fry/Pan Stations",
+                question: "What is the purpose of a dredging station in frying?",
+                options: [
+                    "To add flavor",
+                    "To create a protective coating",
+                    "To improve appearance",
+                    "All of the above"
+                ],
+                correctAnswer: 3,
+                explanation: "Dredging (coating with flour, breadcrumbs, etc.) adds flavor, creates a protective crust, and enhances the appearance of fried foods."
+            },
+            {
+                section: "Sauté/Fry/Pan Stations",
+                question: "Which pan material heats most evenly?",
+                options: [
+                    "Stainless steel",
+                    "Aluminum",
+                    "Copper",
+                    "Cast iron"
+                ],
+                correctAnswer: 2,
+                explanation: "Copper pans have excellent thermal conductivity and heat most evenly, though they often have a stainless steel lining for cooking surface."
+            },
+            {
+                section: "Sauté/Fry/Pan Stations",
+                question: "What is the difference between sautéing and pan-frying?",
+                options: [
+                    "Pan size",
+                    "Amount of fat used",
+                    "Cooking temperature",
+                    "Type of food cooked"
+                ],
+                correctAnswer: 1,
+                explanation: "Sautéing uses a small amount of fat with frequent tossing, while pan-frying uses more fat and the food is not tossed."
+            },
+            {
+                section: "Sauté/Fry/Pan Stations",
+                question: "How can you tell when oil is ready for frying?",
+                options: [
+                    "It smokes",
+                    "A breadcrumb sizzles immediately",
+                    "It changes color",
+                    "It becomes viscous"
+                ],
+                correctAnswer: 1,
+                explanation: "The breadcrumb test is a reliable method - when a small breadcrumb sizzles immediately upon contact, the oil is ready for frying."
+            },
+            {
+                section: "Sauté/Fry/Pan Stations",
+                question: "What is the purpose of a batter in frying?",
+                options: [
+                    "To add flavor",
+                    "To create a crisp coating",
+                    "To protect the food from direct heat",
+                    "All of the above"
+                ],
+                correctAnswer: 3,
+                explanation: "Batters add flavor, create a crisp texture, and protect delicate foods from the intense direct heat of frying oil."
+            },
+            {
+                section: "Sauté/Fry/Pan Stations",
+                question: "Which technique involves cooking vegetables slowly in butter or oil without browning?",
+                options: [
+                    "Sautéing",
+                    "Sweating",
+                    "Caramelizing",
+                    "Frying"
+                ],
+                correctAnswer: 1,
+                explanation: "Sweating involves cooking vegetables slowly in fat to soften them and release flavors without browning or caramelization."
+            },
+            {
+                section: "Sauté/Fry/Pan Stations",
+                question: "What should be done with oil after deep-frying?",
+                options: [
+                    "Reuse immediately",
+                    "Strain and store for reuse",
+                    "Discard after one use",
+                    "Mix with fresh oil"
+                ],
+                correctAnswer: 1,
+                explanation: "Properly strained frying oil can be reused several times if it hasn't degraded, but should be discarded if dark, foamy, or smelling off."
+            },
+            {
+                section: "Sauté/Fry/Pan Stations",
+                question: "What is the primary safety concern when working with hot oil?",
+                options: [
+                    "Fire hazard",
+                    "Nutritional degradation",
+                    "Flavor transfer",
+                    "Equipment damage"
+                ],
+                correctAnswer: 0,
+                explanation: "Hot oil presents a significant fire hazard, especially if it overheats or comes into contact with water."
+            },
+            {
+                section: "Sauté/Fry/Pan Stations",
+                question: "Which ingredient helps create a crisp coating when pan-frying?",
+                options: [
+                    "Sugar",
+                    "Starch",
+                    "Egg white",
+                    "Vinegar"
+                ],
+                correctAnswer: 1,
+                explanation: "Starch (flour, cornstarch, etc.) creates a crisp coating when pan-frying by forming a crust that browns nicely."
+            },
+            
+            // Rice & Pasta Station (15 questions)
+            {
+                section: "Rice & Pasta",
+                question: "What is the standard ratio for cooking long-grain white rice?",
+                options: [
+                    "1:1 (rice:water)",
+                    "1:1.5 (rice:water)",
+                    "1:2 (rice:water)",
+                    "1:2.5 (rice:water)"
+                ],
+                correctAnswer: 2,
+                explanation: "The standard ratio for long-grain white rice is 1 part rice to 2 parts water, though this can vary slightly by rice variety."
+            },
+            {
+                section: "Rice & Pasta",
+                question: "What is the cooking term for pasta that is firm to the bite?",
+                options: [
+                    "Al dente",
+                    "Al forno",
+                    "Al punto",
+                    "Al burro"
+                ],
+                correctAnswer: 0,
+                explanation: "Al dente ('to the tooth') describes pasta that is cooked but still firm when bitten, the ideal texture for most pasta dishes."
+            },
+            {
+                section: "Rice & Pasta",
+                question: "Why is it important to salt pasta water?",
+                options: [
+                    "To raise boiling point",
+                    "To season the pasta",
+                    "To prevent sticking",
+                    "To enhance color"
+                ],
+                correctAnswer: 1,
+                explanation: "Salting pasta water seasons the pasta from the inside out, as the salt is absorbed during cooking."
+            },
+            {
+                section: "Rice & Pasta",
+                question: "What is the purpose of rinsing rice?",
+                options: [
+                    "To remove impurities",
+                    "To remove excess starch",
+                    "To shorten cooking time",
+                    "To improve texture"
+                ],
+                correctAnswer: 1,
+                explanation: "Rinsing rice removes excess surface starch, resulting in less sticky, fluffier cooked rice."
+            },
+            {
+                section: "Rice & Pasta",
+                question: "How much does pasta typically expand when cooked?",
+                options: [
+                    "50%",
+                    "100%",
+                    "150%",
+                    "200%"
+                ],
+                correctAnswer: 1,
+                explanation: "Pasta typically doubles in volume when cooked, which is important to consider for portion control."
+            },
+            {
+                section: "Rice & Pasta",
+                question: "What is the primary difference between risotto and regular rice?",
+                options: [
+                    "Grain size",
+                    "Cooking method",
+                    "Starch content",
+                    "All of the above"
+                ],
+                correctAnswer: 3,
+                explanation: "Risotto uses short-grain rice with high starch content, cooked slowly with gradual liquid addition to create a creamy texture."
+            },
+            {
+                section: "Rice & Pasta",
+                question: "Why should cooked pasta be served immediately?",
+                options: [
+                    "Food safety concerns",
+                    "It continues to cook",
+                    "Texture deteriorates",
+                    "All of the above"
+                ],
+                correctAnswer: 2,
+                explanation: "Cooked pasta continues to absorb water and softens, losing its ideal al dente texture if not served promptly."
+            },
+            {
+                section: "Rice & Pasta",
+                question: "What is the standard portion size for dry pasta per person?",
+                options: [
+                    "50-75g",
+                    "80-100g",
+                    "120-140g",
+                    "150-175g"
+                ],
+                correctAnswer: 1,
+                explanation: "The standard portion for dry pasta is 80-100g per person, which yields approximately 200g of cooked pasta."
+            },
+            {
+                section: "Rice & Pasta",
+                question: "Which rice variety is best for sushi?",
+                options: [
+                    "Basmati",
+                    "Jasmine",
+                    "Arborio",
+                    "Short-grain Japanese"
+                ],
+                correctAnswer: 3,
+                explanation: "Short-grain Japanese rice has the sticky quality needed to hold sushi together while remaining tender."
+            },
+            {
+                section: "Rice & Pasta",
+                question: "What is the purpose of the 'well' method when making fresh pasta?",
+                options: [
+                    "To measure ingredients",
+                    "To incorporate eggs into flour",
+                    "To create uniform shapes",
+                    "To allow dough to rest"
+                ],
+                correctAnswer: 1,
+                explanation: "The well method involves making a depression in flour to hold eggs, allowing gradual incorporation without spillage."
+            },
+            {
+                section: "Rice & Pasta",
+                question: "How can you prevent rice from sticking to the pot?",
+                options: [
+                    "Stir frequently",
+                    "Use plenty of water",
+                    "Add oil to cooking water",
+                    "Use a non-stick pot"
+                ],
+                correctAnswer: 2,
+                explanation: "Adding a small amount of oil to the cooking water can help prevent rice from sticking to the pot during cooking."
+            },
+            {
+                section: "Rice & Pasta",
+                question: "What is the cooking term for pasta that is slightly undercooked for further cooking?",
+                options: [
+                    "Al dente",
+                    "Parboiled",
+                    "Blanched",
+                    "Shocked"
+                ],
+                correctAnswer: 1,
+                explanation: "Parboiled pasta is slightly undercooked with the intention of finishing it in a sauce or baking dish."
+            },
+            {
+                section: "Rice & Pasta",
+                question: "Which factor most affects pasta cooking time?",
+                options: [
+                    "Water temperature",
+                    "Pasta shape",
+                    "Pot size",
+                    "Altitude"
+                ],
+                correctAnswer: 1,
+                explanation: "Pasta shape significantly affects cooking time - thin shapes cook quickly while thick, dense shapes require more time."
+            },
+            {
+                section: "Rice & Pasta",
+                question: "What is the purpose of toasting rice before cooking?",
+                options: [
+                    "To reduce cooking time",
+                    "To enhance nutty flavor",
+                    "To remove impurities",
+                    "To improve texture"
+                ],
+                correctAnswer: 1,
+                explanation: "Toasting rice in fat before cooking enhances its nutty flavor and can help keep grains separate."
+            },
+            {
+                section: "Rice & Pasta",
+                question: "How much cooked rice does 1 cup of dry rice typically yield?",
+                options: [
+                    "1.5 cups",
+                    "2 cups",
+                    "3 cups",
+                    "4 cups"
+                ],
+                correctAnswer: 2,
+                explanation: "One cup of dry rice typically yields about 3 cups of cooked rice, important for portion control and planning."
+            },
+            
+            // Stews/Slow-Cook Procedures (10 questions)
+            {
+                section: "Stews/Slow-Cook",
+                question: "What is the primary purpose of browning meat before stewing?",
+                options: [
+                    "To reduce cooking time",
+                    "To develop flavor",
+                    "To tenderize the meat",
+                    "To improve appearance"
+                ],
+                correctAnswer: 1,
+                explanation: "Browning meat creates Maillard reaction products that add deep, complex flavors to the finished stew."
+            },
+            {
+                section: "Stews/Slow-Cook",
+                question: "What cooking temperature is ideal for slow-cooking stews?",
+                options: [
+                    "Rapid boil",
+                    "Gentle simmer",
+                    "High sauté",
+                    "Steam"
+                ],
+                correctAnswer: 1,
+                explanation: "Stews should be cooked at a gentle simmer (85-95°C) to slowly break down connective tissues without toughening proteins."
+            },
+            {
+                section: "Stews/Slow-Cook",
+                question: "Which cut of meat is best suited for stewing?",
+                options: [
+                    "Tenderloin",
+                    "Sirloin",
+                    "Chuck",
+                    "Ribeye"
+                ],
+                correctAnswer: 2,
+                explanation: "Chuck roast has good marbling and connective tissue that breaks down during slow cooking, resulting in tender, flavorful stew meat."
+            },
+            {
+                section: "Stews/Slow-Cook",
+                question: "What is the purpose of a bouquet garni in stews?",
+                options: [
+                    "To thicken the stew",
+                    "To add aromatic flavors",
+                    "To enhance color",
+                    "To reduce acidity"
+                ],
+                correctAnswer: 1,
+                explanation: "A bouquet garni is a bundle of herbs that adds aromatic flavors to stews and can be easily removed before serving."
+            },
+            {
+                section: "Stews/Slow-Cook",
+                question: "How can you thicken a stew without using flour?",
+                options: [
+                    "Reduction",
+                    "Puréed vegetables",
+                    "Cornstarch slurry",
+                    "All of the above"
+                ],
+                correctAnswer: 3,
+                explanation: "Stews can be thickened by reducing the liquid, puréeing some of the vegetables, or using alternative thickeners like cornstarch."
+            },
+            {
+                section: "Stews/Slow-Cook",
+                question: "Why should root vegetables be cut larger than tender vegetables in stews?",
+                options: [
+                    "For visual appeal",
+                    "They cook faster",
+                    "They take longer to cook",
+                    "They absorb more flavor"
+                ],
+                correctAnswer: 2,
+                explanation: "Root vegetables take longer to cook than tender vegetables, so they should be cut larger to ensure all components finish cooking at the same time."
+            },
+            {
+                section: "Stews/Slow-Cook",
+                question: "What is the primary difference between a stew and a soup?",
+                options: [
+                    "Cooking time",
+                    "Amount of liquid",
+                    "Ingredients used",
+                    "Serving temperature"
+                ],
+                correctAnswer: 1,
+                explanation: "Stews have less liquid relative to the solid ingredients and are typically thicker than soups."
+            },
+            {
+                section: "Stews/Slow-Cook",
+                question: "How long can properly cooled stew be stored in the refrigerator?",
+                options: [
+                    "2-3 days",
+                    "4-5 days",
+                    "6-7 days",
+                    "8-10 days"
+                ],
+                correctAnswer: 1,
+                explanation: "Properly cooled and stored stew can be kept for 4-5 days in the refrigerator at or below 4°C."
+            },
+            {
+                section: "Stews/Slow-Cook",
+                question: "What is the purpose of skimming fat from a stew?",
+                options: [
+                    "To reduce calories",
+                    "To improve flavor balance",
+                    "To enhance appearance",
+                    "All of the above"
+                ],
+                correctAnswer: 3,
+                explanation: "Skimming excess fat from stews reduces greasiness, improves flavor balance, and creates a more appealing appearance."
+            },
+            {
+                section: "Stews/Slow-Cook",
+                question: "Which cooking vessel is best for slow-cooking stews?",
+                options: [
+                    "Stainless steel pot",
+                    "Cast iron Dutch oven",
+                    "Non-stick saucepan",
+                    "Aluminum stockpot"
+                ],
+                correctAnswer: 1,
+                explanation: "A cast iron Dutch oven distributes heat evenly and retains temperature well, making it ideal for slow-cooking stews."
+            },
+            
+            // Plating & Portion Control (10 questions)
+            {
+                section: "Plating & Portion Control",
+                question: "What is the standard portion size for a protein main course?",
+                options: [
+                    "100-150g",
+                    "150-200g",
+                    "200-250g",
+                    "250-300g"
+                ],
+                correctAnswer: 1,
+                explanation: "The standard portion for a protein main course is typically 150-200g, though this can vary based on the establishment and protein type."
+            },
+            {
+                section: "Plating & Portion Control",
+                question: "What is the 'clock' method of plating?",
+                options: [
+                    "Timing each component",
+                    "Arranging food like clock faces",
+                    "Serving at specific times",
+                    "Using circular plates"
+                ],
+                correctAnswer: 1,
+                explanation: "The clock method involves imagining the plate as a clock face and arranging components at specific positions (e.g., protein at 3 o'clock)."
+            },
+            {
+                section: "Plating & Portion Control",
+                question: "Why is negative space important in food plating?",
+                options: [
+                    "To reduce food costs",
+                    "To create visual appeal",
+                    "To prevent spillage",
+                    "To accommodate sauces"
+                ],
+                correctAnswer: 1,
+                explanation: "Negative space (empty areas on the plate) creates visual contrast and makes the food appear more elegant and carefully composed."
+            },
+            {
+                section: "Plating & Portion Control",
+                question: "What is the purpose of using odd numbers in food presentation?",
+                options: [
+                    "Easier counting",
+                    "More visually appealing",
+                    "Standard portion control",
+                    "Food safety"
+                ],
+                correctAnswer: 1,
+                explanation: "Odd numbers of items (3, 5, 7) are generally more visually appealing and create a more dynamic composition than even numbers."
+            },
+            {
+                section: "Plating & Portion Control",
+                question: "Which element adds height and dimension to a plate?",
+                options: [
+                    "Sauces",
+                    "Garnishes",
+                    "Stacking or leaning components",
+                    "All of the above"
+                ],
+                correctAnswer: 2,
+                explanation: "Stacking or leaning components creates height and dimension, making the plate more visually interesting."
+            },
+            {
+                section: "Plating & Portion Control",
+                question: "What is the primary purpose of portion control?",
+                options: [
+                    "Food safety",
+                    "Cost management",
+                    "Consistent customer experience",
+                    "All of the above"
+                ],
+                correctAnswer: 3,
+                explanation: "Portion control ensures consistency, manages food costs, and provides a predictable experience for customers."
+            },
+            {
+                section: "Plating & Portion Control",
+                question: "Which sauce application creates the most modern appearance?",
+                options: [
+                    "Pooling",
+                    "Drizzling",
+                    "Brushing",
+                    "Splattering"
+                ],
+                correctAnswer: 3,
+                explanation: "Splattering or abstract sauce application creates a modern, artistic appearance on the plate."
+            },
+            {
+                section: "Plating & Portion Control",
+                question: "What is the recommended plate temperature for hot food?",
+                options: [
+                    "Room temperature",
+                    "Slightly warm",
+                    "Hot",
+                    "Varies by dish"
+                ],
+                correctAnswer: 2,
+                explanation: "Plates for hot food should be heated to approximately 60°C to maintain food temperature throughout service."
+            },
+            {
+                section: "Plating & Portion Control",
+                question: "Why should garnishes be edible and relevant to the dish?",
+                options: [
+                    "To reduce waste",
+                    "To enhance flavor harmony",
+                    "For food safety",
+                    "All of the above"
+                ],
+                correctAnswer: 3,
+                explanation: "Garnishes should be edible, complement the dish's flavors, and contribute to the overall dining experience while ensuring safety."
+            },
+            {
+                section: "Plating & Portion Control",
+                question: "What is the standard portion for starch accompaniments?",
+                options: [
+                    "50-75g",
+                    "80-120g",
+                    "130-150g",
+                    "160-200g"
+                ],
+                correctAnswer: 1,
+                explanation: "The standard portion for starch accompaniments (rice, potatoes, pasta) is typically 80-120g."
+            },
+            
+            // Line Management & Service Timing (5 questions)
+            {
+                section: "Line Management & Service",
+                question: "What is the purpose of a prep list in kitchen management?",
+                options: [
+                    "To track inventory",
+                    "To assign tasks",
+                    "To ensure mise en place",
+                    "All of the above"
+                ],
+                correctAnswer: 3,
+                explanation: "A prep list helps organize tasks, track inventory needs, and ensure all mise en place is completed before service."
+            },
+            {
+                section: "Line Management & Service",
+                question: "Which station typically coordinates timing during service?",
+                options: [
+                    "Sauté station",
+                    "Expediter",
+                    "Grill station",
+                    "Pastry station"
+                ],
+                correctAnswer: 1,
+                explanation: "The expediter coordinates timing between stations, communicates with front-of-house, and ensures all components of an order are ready simultaneously."
+            },
+            {
+                section: "Line Management & Service",
+                question: "What is the 'first in, first out' (FIFO) principle?",
+                options: [
+                    "Cooking method",
+                    "Inventory rotation",
+                    "Service order",
+                    "Staff scheduling"
+                ],
+                correctAnswer: 1,
+                explanation: "FIFO means using the oldest products first to ensure freshness and reduce waste through proper inventory rotation."
+            },
+            {
+                section: "Line Management & Service",
+                question: "How can communication be maintained during busy service?",
+                options: [
+                    "Verbal calls",
+                    "Hand signals",
+                    "Order tickets",
+                    "All of the above"
+                ],
+                correctAnswer: 3,
+                explanation: "Effective kitchen communication uses multiple methods including verbal calls, hand signals, and clear order tickets to maintain smooth service flow."
+            },
+            {
+                section: "Line Management & Service",
+                question: "What is the average target time for firing a table's main course after appetizers?",
+                options: [
+                    "5-10 minutes",
+                    "15-20 minutes",
+                    "25-30 minutes",
+                    "35-40 minutes"
+                ],
+                correctAnswer: 1,
+                explanation: "Main courses are typically fired 15-20 minutes after appetizers are served, allowing guests time to enjoy their first course."
+            }
+        ];
+
+        // Quiz state
+        let currentQuestion = 0;
+        let score = 0;
+        let userAnswers = new Array(quizQuestions.length).fill(null);
+
+        // DOM elements
+        const questionContainer = document.getElementById('question-container');
+        const resultsContainer = document.getElementById('results-container');
+        const questionNumberElement = document.getElementById('question-number');
+        const questionTextElement = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackContainer = document.getElementById('feedback-container');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackText = document.getElementById('feedback-text');
+        const progressText = document.getElementById('progress-text');
+        const progressBar = document.getElementById('progress-bar');
+        const scoreElement = document.getElementById('score');
+        const finalScoreElement = document.getElementById('final-score');
+        const performanceText = document.getElementById('performance-text');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const sectionTag = document.getElementById('section-tag');
+
+        // Initialize quiz
+        function initQuiz() {
+            showQuestion();
+            updateProgress();
+            
+            // Event listeners
+            prevBtn.addEventListener('click', showPreviousQuestion);
+            nextBtn.addEventListener('click', showNextQuestion);
+            restartBtn.addEventListener('click', restartQuiz);
+        }
+
+        // Display current question
+        function showQuestion() {
+            const question = quizQuestions[currentQuestion];
+            
+            // Update question elements
+            questionNumberElement.textContent = currentQuestion + 1;
+            questionTextElement.textContent = question.question;
+            sectionTag.textContent = question.section;
+            
+            // Clear previous options
+            optionsContainer.innerHTML = '';
+            
+            // Create new options
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.classList.add('option');
+                
+                // Check if this option was previously selected
+                if (userAnswers[currentQuestion] === index) {
+                    optionElement.classList.add('selected');
+                }
+                
+                optionElement.textContent = option;
+                optionElement.addEventListener('click', () => selectOption(index));
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            // Hide feedback initially
+            feedbackContainer.style.display = 'none';
+            feedbackContainer.className = 'feedback-container';
+            
+            // Update navigation buttons
+            prevBtn.disabled = currentQuestion === 0;
+            
+            if (currentQuestion === quizQuestions.length - 1) {
+                nextBtn.textContent = 'Finish Quiz';
+            } else {
+                nextBtn.textContent = 'Next Question';
+            }
+        }
+
+        // Select an option
+        function selectOption(optionIndex) {
+            // If already answered, don't allow changes
+            if (userAnswers[currentQuestion] !== null) return;
+            
+            // Mark option as selected
+            const options = document.querySelectorAll('.option');
+            options.forEach(option => option.classList.remove('selected'));
+            options[optionIndex].classList.add('selected');
+            
+            // Store user's answer
+            userAnswers[currentQuestion] = optionIndex;
+            
+            // Check if correct
+            const isCorrect = optionIndex === quizQuestions[currentQuestion].correctAnswer;
+            
+            // Show feedback
+            feedbackContainer.style.display = 'block';
+            if (isCorrect) {
+                feedbackContainer.classList.add('correct');
+                feedbackTitle.textContent = 'Correct!';
+                score++;
+                scoreElement.textContent = score;
+            } else {
+                feedbackContainer.classList.add('incorrect');
+                feedbackTitle.textContent = 'Incorrect';
+                
+                // Highlight correct answer
+                const correctIndex = quizQuestions[currentQuestion].correctAnswer;
+                options[correctIndex].classList.add('correct');
+                options[optionIndex].classList.add('incorrect');
+            }
+            
+            feedbackText.textContent = quizQuestions[currentQuestion].explanation;
+            
+            // Update progress
+            updateProgress();
+        }
+
+        // Show next question
+        function showNextQuestion() {
+            if (currentQuestion < quizQuestions.length - 1) {
+                currentQuestion++;
+                showQuestion();
+            } else {
+                // Last question - show results
+                showResults();
+            }
+        }
+
+        // Show previous question
+        function showPreviousQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                showQuestion();
+            }
+        }
+
+        // Update progress bar and text
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / quizQuestions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+            progressText.textContent = `${currentQuestion + 1}/${quizQuestions.length}`;
+        }
+
+        // Show results
+        function showResults() {
+            questionContainer.style.display = 'none';
+            resultsContainer.style.display = 'block';
+            
+            finalScoreElement.textContent = `${score}/${quizQuestions.length}`;
+            
+            // Performance text based on score
+            const percentage = (score / quizQuestions.length) * 100;
+            if (percentage >= 90) {
+                performanceText.textContent = "Outstanding! You have exceptional knowledge of hot kitchen operations.";
+            } else if (percentage >= 80) {
+                performanceText.textContent = "Excellent work! You have strong knowledge of hot kitchen sections.";
+            } else if (percentage >= 70) {
+                performanceText.textContent = "Good job! You have a solid understanding of hot kitchen operations.";
+            } else if (percentage >= 60) {
+                performanceText.textContent = "Not bad! You have basic knowledge but could benefit from more study.";
+            } else {
+                performanceText.textContent = "Keep studying! Review the hot kitchen sections to improve your knowledge.";
+            }
+        }
+
+        // Restart quiz
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            userAnswers = new Array(quizQuestions.length).fill(null);
+            
+            scoreElement.textContent = '0';
+            resultsContainer.style.display = 'none';
+            questionContainer.style.display = 'block';
+            
+            showQuestion();
+            updateProgress();
+        }
+
+        // Initialize the quiz when the page loads
+        document.addEventListener('DOMContentLoaded', initQuiz);
+    </script>
+</body>
+</html>
